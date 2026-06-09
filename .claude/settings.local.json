@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -)",
+      "Bash(python -m py_compile d:/Hao/'ERS System'/main.py d:/Hao/'ERS System'/backend/api.py d:/Hao/'ERS System'/backend/schemas.py d:/Hao/'ERS System'/venv/Function/function_database.py)",
+      "Bash(python -m uvicorn main:app --host 127.0.0.1 --port 4000)",
+      "Bash(python -m pip install playwright)"
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python .claude/scripts/bump_version_after_push.py",
+            "if": "Bash(git *)",
+            "shell": "bash",
+            "timeout": 30,
+            "statusMessage": "Dang nang version semantic sau git push..."
+          }
+        ]
+      }
+    ]
+  }
+}

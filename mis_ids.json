@@ -1,0 +1,78 @@
+[
+  {
+    "id": 10,
+    "defect_mode": "Particle/Stain (MLA area) Bụi bẩn MLA"
+  },
+  {
+    "id": 11,
+    "defect_mode": "PET deform Gãy PET"
+  },
+  {
+    "id": 12,
+    "defect_mode": "Bubble (Non-MLA area) Bóng khí Epoxy"
+  },
+  {
+    "id": 13,
+    "defect_mode": "Epoxy Edge Wrinkled Bong viền cắt"
+  },
+  {
+    "id": 14,
+    "defect_mode": "Bubble (MLA area) Bóng khí MLA"
+  },
+  {
+    "id": 15,
+    "defect_mode": "Lack of Epoxy Thiếu liệu"
+  },
+  {
+    "id": 16,
+    "defect_mode": "Epoxy Patch Loang"
+  },
+  {
+    "id": 17,
+    "defect_mode": "Edge Burr Bavia cạnh"
+  },
+  {
+    "id": 18,
+    "defect_mode": "Obscuration Mất vòng ring"
+  },
+  {
+    "id": 19,
+    "defect_mode": "Particle/Stain OCA Bụi bẩn OCA"
+  },
+  {
+    "id": 20,
+    "defect_mode": "OCA Oozing Thừa OCA"
+  },
+  {
+    "id": 21,
+    "defect_mode": "OCA Wrinkled Nhăn OCA"
+  },
+  {
+    "id": 22,
+    "defect_mode": "OCA Deform Biến dạng OCA"
+  },
+  {
+    "id": 23,
+    "defect_mode": "OCA Bubble Bóng khí OCA"
+  },
+  {
+    "id": 24,
+    "defect_mode": "Lens Deform Biến dạng Lens"
+  },
+  {
+    "id": 25,
+    "defect_mode": "Window Shiny Arc Viền sáng cửa sổ"
+  },
+  {
+    "id": 26,
+    "defect_mode": "Shiny Arc Viền sáng"
+  },
+  {
+    "id": 27,
+    "defect_mode": "Epoxy Delam Bong Epoxy"
+  },
+  {
+    "id": 28,
+    "defect_mode": "Chipping Mẻ viền cắt"
+  }
+]

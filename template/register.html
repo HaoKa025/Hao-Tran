@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng ký tài khoản</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 1rem;
+        }
+        .register-container {
+            background-color: #ffffff;
+            width: 100%;
+            max-width: 480px;
+            padding: 2.5rem 3rem;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+            text-align: center;
+        }
+        .register-title {
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: #172b4d;
+            margin-bottom: 2rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 1rem 1.2rem;
+            font-size: 1rem;
+            color: #4a5568;
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            outline: none;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+        .form-group input::placeholder {
+            color: #94a3b8;
+        }
+        .form-group input:focus {
+            border-color: #3b82f6;
+            background-color: #ffffff;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        .btn-submit {
+            width: 100%;
+            padding: 1.1rem;
+            margin-top: 1rem;
+            background-color: #2563eb;
+            color: #ffffff;
+            font-size: 1.05rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            box-shadow: 0 4px 6px rgba(37, 99, 235, 0.2);
+        }
+        .btn-submit:hover {
+            background-color: #1d4ed8;
+        }
+        .back-link {
+            display: inline-block;
+            margin-top: 1.5rem;
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+        .back-link:hover {
+            text-decoration: underline;
+        }
+        .error-msg {
+            color: #ef4444;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            min-height: 1.2rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="register-container">
+        <h1 class="register-title">Đăng ký tài khoản</h1>
+        
+        <div id="errorMsg" class="error-msg"></div>
+
+        <form id="registerForm">
+            <div class="form-group">
+                <input type="text" id="username" placeholder="Tài khoản đăng nhập" required>
+            </div>
+            <div class="form-group">
+                <input type="password" id="password" placeholder="Mật khẩu" required>
+            </div>
+            <div class="form-group">
+                <input type="text" id="fullname" placeholder="Họ và tên" required>
+            </div>
+            <div class="form-group">
+                <input type="text" id="phone" placeholder="Số điện thoại" required>
+            </div>
+            <div class="form-group">
+                <input type="text" id="department" placeholder="Phòng ban" required>
+            </div>
+            <div class="form-group">
+                <input type="email" id="email" placeholder="Địa chỉ Email" required>
+            </div>
+
+            <button type="submit" class="btn-submit">Gửi yêu cầu kích hoạt</button>
+        </form>
+
+        <a href="/" class="back-link">Đã có tài khoản? Quay lại</a>
+    </div>
+
+    <script>
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const errorMsg = document.getElementById('errorMsg');
+            const submitBtn = document.querySelector('.btn-submit');
+            
+            errorMsg.textContent = "";
+            submitBtn.disabled = true;
+            submitBtn.textContent = "Đang gửi...";
+
+            const payload = {
+                username: document.getElementById('username').value,
+                password: document.getElementById('password').value,
+                full_name: document.getElementById('fullname').value,
+                phone_number: document.getElementById('phone').value,
+                department: document.getElementById('department').value,
+                email: document.getElementById('email').value
+            };
+
+            try {
+                const response = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json();
+                if (response.ok) {
+                    alert("Gửi yêu cầu thành công! Vui lòng chờ Quản trị viên duyệt tài khoản.");
+                    window.location.href = "/";
+                } else {
+                    errorMsg.textContent = data.detail || "Đăng ký thất bại!";
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = "Gửi yêu cầu kích hoạt";
+                }
+            } catch (error) {
+                errorMsg.textContent = "Lỗi kết nối máy chủ!";
+                submitBtn.disabled = false;
+                submitBtn.textContent = "Gửi yêu cầu kích hoạt";
+            }
+        });
+    </script>
+</body>
+</html>

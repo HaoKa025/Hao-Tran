@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ERS System - Admin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 0;
+            color: #333;
+        }
+        .header {
+            background-color: #172b4d;
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+        }
+        .header .logout-btn {
+            background-color: #ef4444;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .container {
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .table-container {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+        th, td {
+            padding: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+        th {
+            background-color: #f8fafc;
+            font-weight: 600;
+            color: #475569;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+        }
+        tr:hover {
+            background-color: #f1f5f9;
+        }
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+        .status-pending { background-color: #fef3c7; color: #d97706; }
+        .status-user { background-color: #d1fae5; color: #059669; }
+        .status-admin { background-color: #dbeafe; color: #2563eb; }
+        
+        .btn-approve {
+            background-color: #10b981;
+            color: white;
+            border: none;
+            padding: 0.4rem 0.8rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+        .btn-approve:hover {
+            background-color: #059669;
+        }
+        .actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>Bảng quản trị người dùng (Admin)</h1>
+        <button class="logout-btn" onclick="logout()">Đăng xuất</button>
+    </div>
+
+    <div class="container">
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Tên đăng nhập (Key)</th>
+                        <th>Họ và tên</th>
+                        <th>Phòng ban</th>
+                        <th>Email</th>
+                        <th>Điện thoại</th>
+                        <th>Trạng thái</th>
+                        <th>Hành động</th>
+                    </tr>
+                </thead>
+                <tbody id="userTableBody">
+                    <tr><td colspan="8" style="text-align: center;">Đang tải dữ liệu...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // Check if user is logged in
+        const token = localStorage.getItem('access_token');
+        if (!token) {
+            window.location.href = "/";
+        }
+
+        async function fetchUsers() {
+            try {
+                const response = await fetch('/api/admin/users', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (response.status === 401 || response.status === 403) {
+                    alert('Bạn không có quyền truy cập trang này (Chỉ dành cho Admin).');
+                    window.location.href = "/";
+                    return;
+                }
+
+                const users = await response.json();
+                renderUsers(users);
+            } catch (error) {
+                console.error('Error fetching users:', error);
+                document.getElementById('userTableBody').innerHTML = '<tr><td colspan="8" style="text-align: center; color: red;">Lỗi kết nối đến máy chủ!</td></tr>';
+            }
+        }
+
+        function renderUsers(users) {
+            const tbody = document.getElementById('userTableBody');
+            tbody.innerHTML = '';
+
+            if (users.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align: center;">Không có dữ liệu.</td></tr>';
+                return;
+            }
+
+            users.forEach(user => {
+                const tr = document.createElement('tr');
+                
+                let statusBadge = '';
+                if (user.role === 'pending') {
+                    statusBadge = '<span class="status-badge status-pending">Chờ duyệt</span>';
+                } else if (user.role === 'user') {
+                    statusBadge = '<span class="status-badge status-user">Đã duyệt (User)</span>';
+                } else {
+                    statusBadge = '<span class="status-badge status-admin">Quản trị (Admin)</span>';
+                }
+
+                let actionBtn = '';
+                if (user.role === 'pending') {
+                    actionBtn = `<button class="btn-approve" onclick="approveUser('${user.username}')"><i class="fa-solid fa-check"></i> Phê duyệt</button>`;
+                }
+
+                tr.innerHTML = `
+                    <td>${user.id || '-'}</td>
+                    <td style="font-weight: 600;">${user.username}</td>
+                    <td>${user.full_name || '-'}</td>
+                    <td>${user.department || '-'}</td>
+                    <td>${user.email || '-'}</td>
+                    <td>${user.phone_number || '-'}</td>
+                    <td>${statusBadge}</td>
+                    <td class="actions">${actionBtn}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        async function approveUser(username) {
+            if (!confirm(`Bạn có chắc muốn phê duyệt tài khoản '${username}'?`)) return;
+
+            try {
+                const response = await fetch(`/api/admin/approve_user/${username}`, {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (response.ok) {
+                    alert(`Đã phê duyệt tài khoản: ${username}`);
+                    fetchUsers(); // Tải lại bảng
+                } else {
+                    const data = await response.json();
+                    alert(data.detail || 'Lỗi khi phê duyệt!');
+                }
+            } catch (error) {
+                console.error('Error approving user:', error);
+                alert('Lỗi kết nối đến máy chủ!');
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('access_token');
+            window.location.href = "/";
+        }
+
+        // Initialize
+        fetchUsers();
+    </script>
+</body>
+</html>

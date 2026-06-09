@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Engineering Requirement Specification</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <!-- Auth Wrapper -->
+    <div id="authWrapper" class="auth-wrapper">
+        <div class="auth-card">
+            <div style="text-align: center; margin-bottom: 0.5rem;">
+                <img src="/static/qa_logo.png" alt="QA Logo" style="height: 110px; object-fit: contain;">
+            </div>
+            <h1 id="authTitleMain" class="system-title">ERS System</h1>
+            <p id="authSubtitle" class="auth-subtitle">Đăng nhập để quản trị hệ thống.</p>
+
+            <form id="authForm" class="auth-form">
+                <div class="input-group">
+                    <label for="username">Tên đăng nhập</label>
+                    <div class="input-wrapper">
+                        <i class="fa-regular fa-user icon"></i>
+                        <input type="text" id="username" name="username" placeholder="Nhập tên đăng nhập" required>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="password">Mật khẩu</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-lock icon"></i>
+                        <input type="password" id="password" name="password"
+                            placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;" required>
+                    </div>
+                </div>
+
+                <div id="authError" class="error-msg"></div>
+
+                <button type="submit" id="submitAuthBtn" class="btn-submit">
+                    <span>Đăng nhập hệ thống</span>
+                    <i class="fa-solid fa-chevron-right"></i>
+                </button>
+
+                <div class="auth-switch">
+                    <span id="authSwitchText">Chưa có tài khoản?</span>
+                    <a href="/register" id="linkToRegister">Đăng ký ngay</a>
+                </div>
+            </form>
+
+            <div class="auth-footer">
+                &copy; 2026 ERS System. Bản quyền cung cấp bởi Hảo-QA.
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Wrapper -->
+    <div id="dashboardWrapper" class="dashboard-wrapper" style="display: none;">
+        <header class="dashboard-header">
+            <div class="header-container">
+                <div class="header-logo">
+                    <img src="/static/qa_logo.png" alt="QA Logo" style="height: 64px;">
+                    <div class="header-title-group">
+                        <h1 style="font-size:1.35rem;">ERS System <span
+                                style="font-size: 0.85rem; vertical-align: middle; background: #eff6ff; color: var(--primary-color); padding: 2px 8px; border-radius: 6px; margin-left: 8px; font-weight: 700;">v{{ app_version }}</span>
+                        </h1>
+                        <div class="header-subtitle">Engineering Requirement Specification</div>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button id="logoutBtnHeader" class="btn-logout-header">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        <span>Đăng xuất</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <div style="display: flex; min-height: calc(100vh - 85px);">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="sidebar-top">
+                    <div class="sidebar-nav">
+                        <!-- Project Selector -->
+                        <div style="padding: 0 0 1.5rem 0;">
+                            <label
+                                style="font-size: 0.7rem; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.1em; display: block; margin-bottom: 0.6rem; padding-left: 1rem;">Dự
+                                án hiện tại</label>
+                            <div style="position: relative; margin: 0 1rem;">
+                                <select id="project-select"
+                                    style="width: 100%; padding: 0.75rem 1rem 0.75rem 2.5rem; border-radius: 12px; border: 1px solid var(--border-color); background: #f8fafc; font-weight: 700; color: var(--primary-color); appearance: none; cursor: pointer; outline: none; font-size: 0.95rem; transition: all 0.2s;">
+                                    <option value="co-molded">Co-molded</option>
+                                    <option value="others" disabled>--- Dự án khác ---</option>
+                                </select>
+                                <i class="fa-solid fa-diagram-project"
+                                    style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--primary-color); font-size: 0.9rem;"></i>
+                                <i class="fa-solid fa-chevron-down"
+                                    style="position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: 0.7rem; pointer-events: none;"></i>
+                            </div>
+                        </div>
+
+                        <div class="sidebar-header-label">Danh mục</div>
+                        <ul class="menu-list" id="main-menu-list">
+                            <!-- Main menu items go here -->
+                        </ul>
+                    </div>
+                </div>
+                <div class="sidebar-bottom">
+                    <ul class="menu-list" id="footer-menu-list">
+                        <!-- Settings menu items go here -->
+                    </ul>
+                </div>
+            </aside>
+
+            <!-- Main Content -->
+            <main style="flex: 1; padding: 2rem; background: #f3f4f6; overflow-y: auto;">
+
+                <!-- Cosmetic MIS Section -->
+                <section id="sec-cosmetic-mis" class="card" style="display: none;">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); margin-bottom: 1.25rem; padding-bottom: 0.75rem;">
+                        <h2 style="margin: 0; border: none; padding: 0;">Cosmetic - MIS <span
+                                style="font-size: 0.8rem; color: #94a3b8; font-weight: normal; margin-left: 10px;">[818-24160]
+                                ERS,CALDERA,COSMETIC,X2424,REV3</span></h2>
+                        <button class="btn btn-primary admin-only" style="display: none;"
+                            onclick="openModal('modal-mis')"><i class="fa-solid fa-plus"></i> Thêm dữ liệu</button>
+                    </div>
+
+                    <div style="overflow-x: auto;">
+                        <table style="width: 100%; border-collapse: collapse; text-align: left; background: white;">
+                            <thead>
+                                <tr style="background: #f8fafc; border-bottom: 2px solid #e2e8f0;">
+                                    <th style="padding: 0.75rem;">No.</th>
+                                    <th style="padding: 0.75rem;">Defect mode</th>
+                                    <th style="padding: 0.75rem;">Image OK</th>
+                                    <th style="padding: 0.75rem;">Image NG</th>
+                                    <th style="padding: 0.75rem;">ERS Spec</th>
+                                    <th style="padding: 0.75rem;">AVI Spec</th>
+                                    <th style="padding: 0.75rem;">Method</th>
+                                    <th style="padding: 0.75rem;">Lighting intensity</th>
+                                    <th style="padding: 0.75rem;">Note</th>
+                                    <th style="padding: 0.75rem; display: none;" class="admin-only">Hành động</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-mis">
+                                <tr>
+                                    <td colspan="8" style="text-align: center; padding: 1rem;">Loading...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+
+                </section>
+
+                <!-- Dimension Section -->
+                <section id="sec-dimension" class="card" style="display: none;">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); margin-bottom: 1.25rem; padding-bottom: 0.75rem;">
+                        <h2 style="margin: 0; border: none; padding: 0;">Dimension <span
+                                style="font-size: 0.8rem; color: #94a3b8; font-weight: normal; margin-left: 10px;">MCO
+                                [818-24160-05] CALDERA,SIERRA 8, X2424.</span></h2>
+                        <button class="btn btn-primary admin-only" style="display: none;"
+                            onclick="openModal('modal-dim')"><i class="fa-solid fa-plus"></i> Thêm dữ liệu</button>
+                    </div>
+
+                    <div style="overflow-x: auto;">
+                        <table style="width: 100%; border-collapse: collapse; text-align: left; background: white;">
+                            <thead>
+                                <tr style="background: #f8fafc; border-bottom: 2px solid #e2e8f0;">
+                                    <th style="padding: 0.75rem; text-align: center; width: 40px;">No.</th>
+                                    <th style="padding: 0.75rem; width: 60px;">SPC</th>
+                                    <th style="padding: 0.75rem; width: 80px;">FAI#</th>
+                                    <th style="padding: 0.75rem;">Description</th>
+                                    <th style="padding: 0.75rem; text-align: center; width: 80px;">Nominal</th>
+                                    <th style="padding: 0.75rem; text-align: center; width: 70px;">TOL+</th>
+                                    <th style="padding: 0.75rem; text-align: center; width: 70px;">TOL-</th>
+                                    <th style="padding: 0.75rem; width: 120px;">Method</th>
+                                    <th style="padding: 0.75rem; text-align: center; width: 80px;">USL</th>
+                                    <th style="padding: 0.75rem; text-align: center; width: 80px;">LSL</th>
+                                    <th style="padding: 0.75rem; text-align: center; width: 80px;">Target Cpk</th>
+                                    <th style="padding: 0.75rem; width: 100px;">Note</th>
+                                    <th style="padding: 0.75rem; display: none;" class="admin-only">Hành động</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-dim">
+                                <tr>
+                                    <td colspan="14" style="text-align: center; padding: 1rem;">Loading...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Function Section -->
+                <section id="sec-function" class="card" style="display: none;">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); margin-bottom: 1.25rem; padding-bottom: 0.75rem;">
+                        <h2 style="margin: 0; border: none; padding: 0;">Function <span
+                                style="font-size: 0.8rem; color: #94a3b8; font-weight: normal; margin-left: 10px;">[099-53691]
+                                ERS,CALDERA,DESIGN,X2424,REV3.0</span></h2>
+                        <button class="btn btn-primary admin-only" style="display: none;"
+                            onclick="openModal('modal-func')"><i class="fa-solid fa-plus"></i> Thêm dữ liệu</button>
+                    </div>
+
+                    <div style="overflow-x: auto;">
+                        <table style="width: 100%; border-collapse: collapse; text-align: left; background: white;">
+                            <thead>
+                                <tr style="background: #f8fafc; border-bottom: 2px solid #e2e8f0;">
+                                    <th style="padding: 0.75rem; text-align: center; width: 40px;">No.</th>
+                                    <th style="padding: 0.75rem;">Description</th>
+                                    <th style="padding: 0.75rem; text-align: center; width: 90px;">Nominal</th>
+                                    <th style="padding: 0.75rem; text-align: center; width: 80px;">TOL+</th>
+                                    <th style="padding: 0.75rem; text-align: center; width: 80px;">TOL-</th>
+                                    <th style="padding: 0.75rem;">Method</th>
+                                    <th style="padding: 0.75rem; text-align: center; width: 90px;">USL</th>
+                                    <th style="padding: 0.75rem; text-align: center; width: 90px;">LSL</th>
+                                    <th style="padding: 0.75rem; text-align: center; width: 90px;">Target Cpk</th>
+                                    <th style="padding: 0.75rem;">Note</th>
+                                    <th style="padding: 0.75rem; display: none;" class="admin-only">Hành động</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-func">
+                                <tr>
+                                    <td colspan="11" style="text-align: center; padding: 1rem;">Loading...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Project Settings Section -->
+                <section id="sec-settings-project" class="card" style="display: none;">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); margin-bottom: 1.25rem; padding-bottom: 0.75rem;">
+                        <h2 style="margin: 0; border: none; padding: 0;">Cập nhật Dự án</h2>
+                        <button class="btn btn-primary" onclick="openModal('modal-project-form')"><i
+                                class="fa-solid fa-plus"></i> Thêm dự án mới</button>
+                    </div>
+
+                    <div style="overflow-x: auto;">
+                        <table style="width: 100%; border-collapse: collapse; text-align: left; background: white;">
+                            <thead>
+                                <tr style="background: #f8fafc; border-bottom: 2px solid #e2e8f0;">
+                                    <th style="padding: 0.75rem;">ID</th>
+                                    <th style="padding: 0.75rem;">Tên dự án</th>
+                                    <th style="padding: 0.75rem;">Mô tả</th>
+                                    <th style="padding: 0.75rem;">Hành động</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-projects">
+                                <tr>
+                                    <td colspan="4" style="text-align: center; padding: 1rem;">Đang tải danh sách dự
+                                        án...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- User Management Section -->
+                <section id="sec-settings-user" class="card" style="display: none;">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); margin-bottom: 1.25rem; padding-bottom: 0.75rem;">
+                        <h2 style="margin: 0; border: none; padding: 0;">Quản lý người dùng</h2>
+                    </div>
+
+                    <div style="margin-bottom: 1.5rem;">
+                        <div class="search-box"
+                            style="display: flex; gap: 0.5rem; align-items: center; background: white; padding: 0.5rem 1rem; border: 1px solid var(--border-color); border-radius: 8px;">
+                            <i class="fa-solid fa-magnifying-glass" style="color: #94a3b8;"></i>
+                            <input type="text" id="user-search" placeholder="Tìm user..."
+                                style="border: none; outline: none; width: 100%; font-size: 0.95rem;">
+                        </div>
+                    </div>
+
+                    <div style="overflow-x: auto;">
+                        <table style="width: 100%; border-collapse: collapse; text-align: left; background: white;">
+                            <thead>
+                                <tr style="background: #f8fafc; border-bottom: 2px solid #e2e8f0;">
+                                    <th style="padding: 0.75rem;">ID</th>
+                                    <th style="padding: 0.75rem;">Họ tên</th>
+                                    <th style="padding: 0.75rem;">Nhóm</th>
+                                    <th style="padding: 0.75rem;">Quyền</th>
+                                    <th style="padding: 0.75rem;">Trạng thái</th>
+                                    <th style="padding: 0.75rem;">Hành động</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-users">
+                                <tr>
+                                    <td colspan="6" style="text-align: center; padding: 1rem;">Đang tải danh sách người
+                                        dùng...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+
+
+            </main>
+        </div>
+
+        <!-- Modals -->
+        <div id="modal-mis"
+            style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); align-items: center; justify-content: center; z-index: 50;">
+            <div
+                style="background: white; padding: 2rem; border-radius: 8px; width: 90%; max-width: 700px; max-height: 90vh; overflow-y: auto;">
+                <h3 style="margin-top: 0;" id="mis-modal-title">Thêm dữ liệu MIS</h3>
+                <form id="form-mis">
+                    <input type="hidden" id="mis_id">
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+                        <div><label style="display:block;margin-bottom:0.3rem;">No. (Item #)</label><input type="text"
+                                id="mis_no" style="width:100%;padding:0.5rem;"></div>
+                        <div><label style="display:block;margin-bottom:0.3rem;">Defect mode *</label><input type="text"
+                                id="mis_defect" required style="width:100%;padding:0.5rem;"></div>
+                    </div>
+
+                    <!-- Image OK with annotation -->
+                    <div style="margin-top:1rem; margin-bottom: 1rem;">
+                        <label style="display:block;margin-bottom:0.3rem;font-weight:600;">Image OK</label>
+                        <div id="dropzone_ok"
+                            style="border: 2px dashed #cbd5e1; padding: 1rem; text-align: center; cursor: pointer; border-radius: 8px; background: #f8fafc;">
+                            <img id="preview_ok" src=""
+                                style="max-height: 100px; display: none; margin: 0 auto 0.5rem auto;">
+                            <div id="text_ok" style="color: #64748b; font-size: 0.9rem;">Click hoặc kéo thả ảnh mới vào
+                                đây</div>
+                            <input type="file" id="mis_img_ok" accept="image/*" style="display: none;">
+                        </div>
+                        <!-- Annotation area for OK image -->
+                        <div id="anno-area-ok"
+                            style="display:none; margin-top:0.5rem; border:1px solid #e2e8f0; border-radius:8px; padding:0.5rem; background:#f8fafc;">
+                            <div
+                                style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
+                                <span style="font-size:0.8rem; color:#64748b;"><i class="fa-solid fa-vector-square"></i>
+                                    Khoanh vùng lỗi (OK)</span>
+                                <button type="button" id="btn-add-ok" class="btn"
+                                    style="padding:2px 8px; font-size:0.75rem;" onclick="startDrawRect('ok')">+ Thêm
+                                    khung</button>
+                            </div>
+                            <div id="anno-canvas-ok" style="position:relative; display:inline-block; cursor:default;">
+                                <img id="anno-img-ok" src=""
+                                    style="max-width:100%; max-height:250px; display:block; user-select:none;"
+                                    draggable="false">
+                                <div id="anno-overlay-ok"
+                                    style="position:absolute;top:0;left:0;width:100%;height:100%;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Image NG with annotation -->
+                    <div style="margin-bottom: 1rem;">
+                        <label style="display:block;margin-bottom:0.3rem;font-weight:600;">Image NG</label>
+                        <div id="dropzone_ng"
+                            style="border: 2px dashed #cbd5e1; padding: 1rem; text-align: center; cursor: pointer; border-radius: 8px; background: #f8fafc;">
+                            <img id="preview_ng" src=""
+                                style="max-height: 100px; display: none; margin: 0 auto 0.5rem auto;">
+                            <div id="text_ng" style="color: #64748b; font-size: 0.9rem;">Click hoặc kéo thả ảnh mới vào
+                                đây</div>
+                            <input type="file" id="mis_img_ng" accept="image/*" style="display: none;">
+                        </div>
+                        <!-- Annotation area for NG image -->
+                        <div id="anno-area-ng"
+                            style="display:none; margin-top:0.5rem; border:1px solid #e2e8f0; border-radius:8px; padding:0.5rem; background:#f8fafc;">
+                            <div
+                                style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
+                                <span style="font-size:0.8rem; color:#64748b;"><i class="fa-solid fa-vector-square"></i>
+                                    Khoanh vùng lỗi (NG)</span>
+                                <button type="button" id="btn-add-ng" class="btn"
+                                    style="padding:2px 8px; font-size:0.75rem;" onclick="startDrawRect('ng')">+ Thêm
+                                    khung</button>
+                            </div>
+                            <div id="anno-canvas-ng" style="position:relative; display:inline-block; cursor:default;">
+                                <img id="anno-img-ng" src=""
+                                    style="max-width:100%; max-height:250px; display:block; user-select:none;"
+                                    draggable="false">
+                                <div id="anno-overlay-ng"
+                                    style="position:absolute;top:0;left:0;width:100%;height:100%;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+                        <div><label style="display:block;margin-bottom:0.3rem;">ERS Spec</label><input type="text"
+                                id="mis_ers" style="width:100%;padding:0.5rem;"></div>
+                        <div><label style="display:block;margin-bottom:0.3rem;">AVI Spec</label><input type="text"
+                                id="mis_avi" style="width:100%;padding:0.5rem;"></div>
+                    </div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-top:1rem;">
+                        <div><label style="display:block;margin-bottom:0.3rem;">Method</label><input type="text"
+                                id="mis_method" style="width:100%;padding:0.5rem;"></div>
+                        <div><label style="display:block;margin-bottom:0.3rem;">Lighting intensity</label><input
+                                type="text" id="mis_lighting" style="width:100%;padding:0.5rem;"></div>
+                    </div>
+                    <div style="margin-top:1rem;"><label style="display:block;margin-bottom:0.3rem;">Note</label><input
+                            type="text" id="mis_note" style="width:100%;padding:0.5rem;"></div>
+                    <div style="display: flex; gap: 1rem; justify-content: flex-end; margin-top: 1.5rem;">
+                        <button type="button" class="btn" onclick="closeModal('modal-mis')">Hủy</button>
+                        <button type="submit" class="btn btn-primary">Lưu</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <script>
+            // Auto-reload when backend restarts: poll /api/reload_token
+            (function () {
+                let currentToken = null;
+                async function checkToken() {
+                    try {
+                        const res = await fetch('/api/reload_token');
+                        if (!res.ok) return;
+                        const data = await res.json();
+                        if (currentToken === null) currentToken = data.token;
+                        else if (currentToken !== data.token) {
+                            // Detected server restart — try opening a new tab, fall back to reload
+                            console.log('Server updated, attempting to open new tab...');
+                            try {
+                                const newWin = window.open(location.href, '_blank');
+                                if (!newWin) {
+                                    // popup blocked, reload current tab
+                                    location.reload(true);
+                                } else {
+                                    newWin.focus();
+                                }
+                            } catch (e) {
+                                location.reload(true);
+                            }
+                        }
+                    } catch (e) {/* ignore */ }
+                }
+                setInterval(checkToken, 3000);
+                checkToken();
+            })();
+        </script>
+
+        <div id="modal-dim"
+            style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); align-items: center; justify-content: center; z-index: 50;">
+            <div
+                style="background: white; padding: 2rem; border-radius: 8px; width: 90%; max-width: 600px; max-height: 90vh; overflow-y: auto;">
+                <h3 style="margin-top: 0;" id="dim-modal-title">Thêm dữ liệu Dimension</h3>
+                <form id="form-dim">
+                    <input type="hidden" id="dim_id">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div>
+                            <label style="display:block;margin-bottom:0.3rem;">SPC</label>
+                            <input type="text" id="dim_spc" style="width:100%;padding:0.5rem;box-sizing:border-box;">
+                        </div>
+                        <div>
+                            <label style="display:block;margin-bottom:0.3rem;">FAI# *</label>
+                            <input type="text" id="dim_fai" required
+                                style="width:100%;padding:0.5rem;box-sizing:border-box;">
+                        </div>
+                        <div style="grid-column: span 2;">
+                            <label style="display:block;margin-bottom:0.3rem;">Description</label>
+                            <input type="text" id="dim_desc" style="width:100%;padding:0.5rem;box-sizing:border-box;">
+                        </div>
+                        <div>
+                            <label style="display:block;margin-bottom:0.3rem;">Target Cpk</label>
+                            <input type="text" id="dim_target_cpk"
+                                style="width:100%;padding:0.5rem;box-sizing:border-box;">
+                        </div>
+                        <div>
+                            <label style="display:block;margin-bottom:0.3rem;">Dimension Type</label>
+                            <input type="text" id="dim_type" style="width:100%;padding:0.5rem;box-sizing:border-box;">
+                        </div>
+                        <div>
+                            <label style="display:block;margin-bottom:0.3rem;">Nominal</label>
+                            <input type="text" id="dim_nominal"
+                                style="width:100%;padding:0.5rem;box-sizing:border-box;">
+                        </div>
+                        <div>
+                            <label style="display:block;margin-bottom:0.3rem;">Inspection Method</label>
+                            <input type="text" id="dim_method" style="width:100%;padding:0.5rem;box-sizing:border-box;">
+                        </div>
+                        <div>
+                            <label style="display:block;margin-bottom:0.3rem;">TOL+</label>
+                            <input type="text" id="dim_tol_plus"
+                                style="width:100%;padding:0.5rem;box-sizing:border-box;">
+                        </div>
+                        <div>
+                            <label style="display:block;margin-bottom:0.3rem;">TOL-</label>
+                            <input type="text" id="dim_tol_minus"
+                                style="width:100%;padding:0.5rem;box-sizing:border-box;">
+                        </div>
+                        <div>
+                            <label style="display:block;margin-bottom:0.3rem;">USL</label>
+                            <input type="text" id="dim_usl" style="width:100%;padding:0.5rem;box-sizing:border-box;">
+                        </div>
+                        <div>
+                            <label style="display:block;margin-bottom:0.3rem;">LSL</label>
+                            <input type="text" id="dim_lsl" style="width:100%;padding:0.5rem;box-sizing:border-box;">
+                        </div>
+                        <div style="grid-column: span 2;">
+                            <label style="display:block;margin-bottom:0.3rem;">Note</label>
+                            <input type="text" id="dim_note" style="width:100%;padding:0.5rem;box-sizing:border-box;">
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 1rem; justify-content: flex-end; margin-top: 1.5rem;">
+                        <button type="button" class="btn" onclick="closeModal('modal-dim')">Hủy</button>
+                        <button type="submit" class="btn btn-primary">Lưu</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <div id="modal-func"
+            style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); align-items: center; justify-content: center; z-index: 50;">
+            <div
+                style="background: white; padding: 2rem; border-radius: 8px; width: 90%; max-width: 600px; max-height: 90vh; overflow-y: auto;">
+                <h3 style="margin-top: 0;" id="func-modal-title">Thêm dữ liệu Function</h3>
+                <form id="form-func">
+                    <input type="hidden" id="func_id">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div>
+                            <label style="display:block;margin-bottom:0.3rem;">No. (Item #)</label>
+                            <input type="text" id="func_no" style="width:100%;padding:0.5rem;box-sizing:border-box;">
+                        </div>
+                        <div>
+                            <label style="display:block;margin-bottom:0.3rem;">Target Cpk</label>
+                            <input type="text" id="func_target_cpk" style="width:100%;padding:0.5rem;box-sizing:border-box;">
+                        </div>
+                        <div style="grid-column: span 2;">
+                            <label style="display:block;margin-bottom:0.3rem;">Description *</label>
+                            <input type="text" id="func_desc" required style="width:100%;padding:0.5rem;box-sizing:border-box;">
+                        </div>
+                        <div>
+                            <label style="display:block;margin-bottom:0.3rem;">Nominal</label>
+                            <input type="text" id="func_nominal" style="width:100%;padding:0.5rem;box-sizing:border-box;">
+                        </div>
+                        <div>
+                            <label style="display:block;margin-bottom:0.3rem;">Inspection Method</label>
+                            <input type="text" id="func_method" style="width:100%;padding:0.5rem;box-sizing:border-box;">
+                        </div>
+                        <div>
+                            <label style="display:block;margin-bottom:0.3rem;">TOL+</label>
+                            <input type="text" id="func_tol_plus" style="width:100%;padding:0.5rem;box-sizing:border-box;">
+                        </div>
+                        <div>
+                            <label style="display:block;margin-bottom:0.3rem;">TOL-</label>
+                            <input type="text" id="func_tol_minus" style="width:100%;padding:0.5rem;box-sizing:border-box;">
+                        </div>
+                        <div>
+                            <label style="display:block;margin-bottom:0.3rem;">USL</label>
+                            <input type="text" id="func_usl" style="width:100%;padding:0.5rem;box-sizing:border-box;">
+                        </div>
+                        <div>
+                            <label style="display:block;margin-bottom:0.3rem;">LSL</label>
+                            <input type="text" id="func_lsl" style="width:100%;padding:0.5rem;box-sizing:border-box;">
+                        </div>
+                        <div style="grid-column: span 2;">
+                            <label style="display:block;margin-bottom:0.3rem;">Note</label>
+                            <input type="text" id="func_note" style="width:100%;padding:0.5rem;box-sizing:border-box;">
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 1rem; justify-content: flex-end; margin-top: 1.5rem;">
+                        <button type="button" class="btn" onclick="closeModal('modal-func')">Hủy</button>
+                        <button type="submit" class="btn btn-primary">Lưu</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/main.js"></script>
+    <script src="/static/annotator.js"></script>
+    <div id="modal-project-form"
+        style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); align-items: center; justify-content: center; z-index: 50;">
+        <div style="background: white; padding: 2rem; border-radius: 8px; width: 90%; max-width: 500px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <h3 style="margin: 0;" id="project-form-title">Thêm dự án mới</h3>
+                <button style="background:none; border:none; font-size: 1.5rem; cursor: pointer;"
+                    onclick="closeModal('modal-project-form')">&times;</button>
+            </div>
+            <form id="form-project-form">
+                <input type="hidden" id="project-id">
+                <div class="input-group">
+                    <label>Tên dự án</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-folder icon"></i>
+                        <input type="text" id="project-name-input" required placeholder="Nhập tên dự án...">
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>Mô tả dự án</label>
+                    <div class="input-wrapper" style="display: block;">
+                        <i class="fa-solid fa-align-left icon" style="top: 1rem;"></i>
+                        <textarea id="project-desc-input"
+                            style="width: 100%; padding: 0.75rem 1rem 0.75rem 2.5rem; border: 1px solid #d1d5db; border-radius: 8px; min-height: 80px; font-family: inherit; box-sizing: border-box;"
+                            placeholder="Mô tả chi tiết dự án..."></textarea>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">
+                        <i class="fa-solid fa-save"></i> Lưu dự án
+                    </button>
+                    <button type="button" class="btn" style="flex: 1;"
+                        onclick="closeModal('modal-project-form')">Hủy</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+
+</html>
